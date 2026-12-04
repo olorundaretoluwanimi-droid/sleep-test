@@ -35,7 +35,7 @@ export function cottage(E) {
   // the cottage on its rise: walls, roof, chimney, two windows (glow) and a door
   const CX = .035, CY = -.034, WW = .05, WH = .028;
   const panes = [[CX - .014, CY + .009, .008, .009], [CX + .007, CY + .009, .008, .009]];
-  const hill = S.add(sheet({ U, w: .8, h: .36, z: -.088, trans: .22, glow: 2.3, glowCol: '#ffbf6a', ppm: 6000, glowRes: 1,
+  const hill = S.add(sheet({ U, w: .8, h: .36, z: -.088, trans: .07, glow: 2.3, glowCol: '#ffbf6a', ppm: 6000, glowRes: 1,
     draw: x => { x.fillStyle = PAPER;
       band(x, -.4, .4, u => CY - .002 + .018 * Math.exp(-((u - CX) ** 2) / .012) - .012 + .004 * Math.sin(u * 13));
       x.fillRect(CX - WW / 2, CY - .004, WW, WH + .004);
@@ -57,8 +57,8 @@ export function cottage(E) {
     tree(-.25, -.12, Math.PI / 2 + .08, .06, .006, 0); } }));
   const rains = [rain(S, U, { z: -.1, seed: 3, n: 900, len: .012, lw: .00035, v: .06, col: '#8a9cd0', k: .8, trans: .7 }),
                  rain(S, U, { z: -.062, seed: 7, n: 520, len: .018, lw: .0005, v: .085, col: '#7a8cc4', k: .7, trans: .6 }),
-                 rain(S, U, { z: -.02, seed: 11, n: 160, len: .03, lw: .0009, v: .12, col: '#5a6aa0', k: .55, trans: .5 })];
-  tint(far, '#5a6a98'); tint(mid, '#34446e'); tint(hill, '#1a2348'); tint(front, '#070b1e'); clouds.forEach((m, j) => tint(m, j ? '#2a3766' : '#34427a'));
+                 rain(S, U, { z: -.02, seed: 11, n: 90, len: .03, lw: .0008, v: .12, col: '#5a6aa0', k: .45, trans: .45 })];
+  tint(far, '#5a6a98'); tint(mid, '#34446e'); tint(hill, '#141c3c'); tint(front, '#070b1e'); clouds.forEach((m, j) => tint(m, j ? '#2a3766' : '#34427a'));
   return {
     S,
     update(t) {
@@ -95,9 +95,9 @@ export function stream(E) {
     for (let i = 0; i < 420; i++) { const u = -.6 + R() * 1.2, y = -.044 - Math.pow(R(), 1.4) * .1, l = .006 + R() * .02 * (1 + (y + .044) * -6); x.beginPath(); x.moveTo(u - l, y); x.quadraticCurveTo(u, y + .0012, u + l, y); x.stroke(); } }); } }));
   // the leaves: small warm paper leaves on the water, each its own sheet, drifting left to right and turning slowly
   const R = mulberry(77), leaves = [];
-  for (let i = 0; i < 9; i++) { const s = .0045 + R() * .003;
+  for (let i = 0; i < 8; i++) { const s = .008 + R() * .004;
     const m = S.add(sheet({ U, w: s * 2.2, h: s * 1.4, z: -.0905 + i * .0002, trans: .5, ppm: 14000, draw: x => { x.fillStyle = PAPER; LEAF(x, s); cut(x, () => { x.lineWidth = .00035; x.beginPath(); x.moveTo(-s * .8, 0); x.lineTo(s * .8, 0); x.stroke(); }); } }));
-    tint(m, ['#b06a34', '#c08a40', '#9a4e2a'][i % 3]); leaves.push({ m, x0: R() * .5, y: -.05 - R() * .055, v: .0028 + R() * .0016, a0: R() * TAU, w: .2 + R() * .3 }); }
+    tint(m, ['#b06a34', '#c08a40', '#9a4e2a'][i % 3]); leaves.push({ m, x0: R() * .5, y: -.052 - R() * .05, v: .0028 + R() * .0016, a0: R() * TAU, w: .2 + R() * .3 }); }
   // the near bank: reeds and stones, and a hanging branch at the top left for depth
   const near = S.add(sheet({ U, w: W, h: .36, z: -.05, trans: .06, ppm: 3600, draw: x => { x.fillStyle = PAPER; x.strokeStyle = PAPER; band(x, -.5, .5, u => -.122 + .008 * Math.sin(u * 7 + .4));
     for (const [sx, sr] of [[-.16, .012], [-.13, .008], [.18, .014], [.21, .009]]) { x.beginPath(); x.ellipse(sx, -.122, sr * 1.5, sr, 0, 0, TAU); x.fill(); }
@@ -106,7 +106,7 @@ export function stream(E) {
     x.lineWidth = .005; x.beginPath(); x.moveTo(-.15, .06); x.quadraticCurveTo(-.02, .03, .1, -.02); x.stroke(); const Q = mulberry(5);
     for (let i = 0; i < 26; i++) { const k = Q(), bx = lerp(-.15, .1, k), by = lerp(.06, -.02, k) - .01 * Math.sin(k * 3); x.lineWidth = .0008; x.beginPath(); x.moveTo(bx, by); const ex = bx + (Q() - .4) * .02, ey = by - .012 - Q() * .03; x.lineTo(ex, ey); x.stroke(); x.save(); x.translate(ex, ey); x.rotate(-1.3 + Q() * .6); LEAF(x, .005); x.restore(); } } }));
   const rains = [rain(S, U, { z: -.104, seed: 13, n: 800, len: .012, lw: .00035, v: .06, col: '#7aa4b4', k: .7 }), rain(S, U, { z: -.06, seed: 17, n: 420, len: .02, lw: .0005, v: .09, col: '#6a92a2', k: .6 })];
-  tint(far, '#4e7a88'); tint(mid, '#2e5664'); tint(bank, '#1c3c48'); tint(water, '#3c6e7c'); tint(rip, '#183844'); tint(near, '#05121a'); tint(branch, '#03090e');
+  tint(far, '#4e7a88'); tint(mid, '#2e5664'); tint(bank, '#1c3c48'); tint(water, '#3c6e7c'); tint(rip, '#183844'); tint(near, '#05121a'); branch.visible = false;
   return {
     S,
     update(t) {
@@ -154,12 +154,12 @@ export function room(E) {
   // the bed: headboard, pillow, and the quilt (stitched squares cut as slits) that rises and falls with the breath
   const head = S.add(sheet({ U, w: .3, h: .12, x: .03, y: -.06, z: -.07, trans: .12, ppm: 6000, draw: x => { x.fillStyle = PAPER; x.beginPath(); x.moveTo(-.13, -.06); x.lineTo(-.13, .02); x.quadraticCurveTo(0, .05, .13, .02); x.lineTo(.13, -.06); x.closePath(); x.fill();
     cut(x, () => { for (let i = -3; i <= 3; i++) x.fillRect(i * .03 - .001, -.03, .002, .04); }); } }));
-  const pillow = S.add(sheet({ U, w: .1, h: .04, x: -.02, y: -.066, z: -.064, trans: .35, ppm: 8000, draw: x => { x.fillStyle = PAPER; x.beginPath(); x.ellipse(0, 0, .042, .012, 0, 0, TAU); x.fill(); } }));
+  const pillow = S.add(sheet({ U, w: .1, h: .04, x: -.02, y: -.083, z: -.064, trans: .35, ppm: 8000, draw: x => { x.fillStyle = PAPER; x.beginPath(); x.ellipse(0, 0, .04, .009, 0, 0, TAU); x.fill(); } }));
   const quilt = S.add(sheet({ U, w: .36, h: .12, x: .05, y: -.11, ay: -.05, z: -.058, trans: .2, ppm: 5000, draw: x => { x.fillStyle = PAPER;
     x.beginPath(); x.moveTo(-.17, -.06); x.lineTo(-.17, .02); x.bezierCurveTo(-.1, .042, -.02, .034, .04, .03); x.bezierCurveTo(.1, .026, .14, .02, .17, .012); x.lineTo(.17, -.06); x.closePath(); x.fill();
     cut(x, () => { x.lineWidth = .0007; for (let i = -5; i <= 5; i++) { x.beginPath(); x.moveTo(i * .03, -.06); x.lineTo(i * .03 + .004, .022 - Math.abs(i) * .002); x.stroke(); } for (let j = 0; j < 3; j++) { x.beginPath(); x.moveTo(-.17, -.04 + j * .02); x.lineTo(.17, -.044 + j * .02); x.stroke(); } }); } }));
   const floor = S.add(sheet({ U, w: .8, h: .36, z: -.03, trans: .04, ppm: 4000, draw: x => { x.fillStyle = PAPER; band(x, -.4, .4, u => -.138 + .003 * Math.sin(u * 5)); x.fillRect(.16, -.18, .012, .1); x.fillRect(-.16, -.18, .012, .1); } }));
-  tint(outHill, '#1c2a52'); tint(wall, '#6a3e24'); tint(frame, '#24120a'); curtains.forEach(m => tint(m, '#8a4a2a')); tint(lamp, '#1c0e08'); tint(head, '#2e180e'); tint(pillow, '#b08a6a'); tint(quilt, '#6a2e1c'); tint(floor, '#0a0504');
+  tint(outHill, '#1c2a52'); tint(wall, '#6a3e24'); tint(frame, '#24120a'); curtains.forEach(m => tint(m, '#8a4a2a')); tint(lamp, '#1c0e08'); tint(head, '#2e180e'); tint(pillow, '#7a5c46'); tint(quilt, '#6a2e1c'); tint(floor, '#0a0504');
   return {
     S,
     update(t) {
@@ -168,7 +168,7 @@ export function room(E) {
       lamp.material.userData.u.uGlowLit.value = on; lampFlare.position.set(LX, LY + .0, -.0775); lampFlare.userData.set(.5 * on);
       U.uLit.value = .2 + .75 * on; S.key.intensity = .6 * (.25 + .75 * off); S.amb.intensity = .16 * (.3 + .7 * off);
       const br = Math.sin((t - E.T0) * TAU / 5.6);   // one slow breath every 5.6 s
-      quilt.position.y = -.11 - .05 + .0014 * br; quilt.scale.y = 1 + .012 * br; pillow.position.y = -.066 + .0004 * br;
+      quilt.position.y = -.11 - .05 + .0014 * br; quilt.scale.y = 1 + .012 * br; pillow.position.y = -.083 + .0004 * br;
       curtains.forEach((m, i) => { m.rotation.z = .006 * Math.sin(t * .35 + i * 2); });
       outRain.set(t);
       const c = eio(seg(t - E.T0, -2, E.dur)), cz = lerp(.44, .38, c), cx = lerp(-.005, .01, c);
@@ -176,6 +176,6 @@ export function room(E) {
       this._f = cz + .064; this._off = off;
     },
     post() { return { focus: this._f, aper: 9, maxCoc: 9, bloom: { strength: .32, radius: .6, threshold: 1.1 } }; },
-    grade() { return { expo: .95, vig: .55, sat: 1.0, contrast: .1, lift: [.006, .003, 0], gain: [1.02, 1, .95], fade: lerp(.0, 1, ss(seg(this._off, 0, .35))) }; },
+    grade() { return { expo: .86, vig: .58, sat: .95, contrast: .1, lift: [.006, .003, 0], gain: [1.02, 1, .95], fade: lerp(.0, 1, ss(seg(this._off, 0, .35))) }; },
   };
 }

@@ -23,7 +23,7 @@ jobs:
           git clone -q https://github.com/lemomo-ai/lemo-opuscar "$LIB"
           git -C "$LIB" checkout -q "$LIB_REF" || echo "pinned commit not found, using the default branch"
           cd "$LIB" && (npm ci --no-audit --no-fund || npm install --no-audit --no-fund)
-          node node_modules/playwright-core/cli.js install --with-deps chromium-headless-shell
+          node node_modules/playwright-core/cli.js install chromium-headless-shell
       - name: Stills
         run: |
           cd "$LIB"; t0=$(date +%s)

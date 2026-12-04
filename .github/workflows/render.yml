@@ -55,8 +55,8 @@ jobs:
           git clone https://github.com/lemomo-ai/lemo-opuscar "$LIB"
           git -C "$LIB" checkout "$LIB_REF" || echo "pinned commit not found, using the default branch"
           cd "$LIB" && (npm ci --no-audit --no-fund || npm install --no-audit --no-fund)
-          node node_modules/playwright-core/cli.js install --with-deps chromium-headless-shell
-          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          node node_modules/playwright-core/cli.js install chromium-headless-shell
+          pip install -q imageio-ffmpeg && sudo ln -sf "$(python3 -c 'import imageio_ffmpeg as m; print(m.get_ffmpeg_exe())')" /usr/local/bin/ffmpeg
       - name: Render ${{ matrix.a }}s – ${{ matrix.b }}s
         run: |
           cd "$LIB"
@@ -83,10 +83,10 @@ jobs:
         with: { pattern: part-*, merge-multiple: true, path: parts }
       - name: Join parts (picture only)
         run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          pip install -q imageio-ffmpeg && sudo ln -sf "$(python3 -c 'import imageio_ffmpeg as m; print(m.get_ffmpeg_exe())')" /usr/local/bin/ffmpeg
           ls parts/*.mp4 | sort | sed "s#^#file '$PWD/#; s#\$#'#" > list.txt
           ffmpeg -v error -y -f concat -safe 0 -i list.txt -c copy -an sleep-video.mp4
-          got=$(ffprobe -v error -count_packets -select_streams v -show_entries stream=nb_read_packets -of default=nw=1:nk=1 sleep-video.mp4 | tr -dc 0-9)
+          got=$(ffmpeg -i sleep-video.mp4 -map 0:v -c copy -f null - 2>&1 | grep -o 'frame= *[0-9]*' | tail -1 | tr -dc 0-9)
           want=$(python3 -c "print(round(${{ inputs.end }}*${{ inputs.fps }}) - round(${{ inputs.start }}*${{ inputs.fps }}))")
           echo "joined $(ls parts/*.mp4 | wc -l) parts: $got frames (expected $want)" | tee -a "$GITHUB_STEP_SUMMARY"
           [ "$got" = "$want" ] || { echo "::error::frame count mismatch, a part is missing"; exit 1; }
