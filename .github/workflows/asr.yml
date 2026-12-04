@@ -1,0 +1,23 @@
+# Transcribe the test voice clip with word timings (faster-whisper small.en) → artifact "asr"
+name: Transcribe
+on: workflow_dispatch
+jobs:
+  asr:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q faster-whisper
+      - run: |
+          python - <<'PY'
+          import json
+          from faster_whisper import WhisperModel
+          m = WhisperModel('small.en', device='cpu', compute_type='int8')
+          segs, _ = m.transcribe('audio/test_voice.mp3', word_timestamps=True, beam_size=5)
+          out = []
+          for s in segs:
+              out.append(dict(a=round(s.start,2), b=round(s.end,2), text=s.text.strip(), words=[[round(w.start,2), round(w.end,2), w.word] for w in s.words]))
+              print(f"{s.start:7.2f} {s.end:7.2f} {s.text.strip()}")
+          json.dump(out, open('asr.json','w'), indent=1)
+          PY
+      - uses: actions/upload-artifact@v4
+        with: { name: asr, path: asr.json, retention-days: 7 }
